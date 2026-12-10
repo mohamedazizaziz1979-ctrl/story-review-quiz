@@ -2133,9 +2133,14 @@ function pairingOk(tw, kwAll, name) {
   if (ki < 0 || ti < 0) return true;
   var kn = nearWords(kwAll, ki, 4), tn = nearWords(tw, ti, 4);
   if (kn.length < 2 || !tn.length) return true;
-  var hit = 0;
+  var hit = 0, head = "";
   kn.forEach(function(word) { if (tn.some(function(x) { return ansWordOk(x, word); })) hit++; });
-  return (hit / kn.length) >= 0.5;
+  for (i = ki + 1; i < Math.min(kwAll.length, ki + 6); i++) {
+    w = kwAll[i].replace(/[^a-z']/g, "");
+    if (w && !ANS_STOP[w]) { head = w; break; }
+  }
+  var headOk = head ? tn.some(function(x) { return ansWordOk(x, head); }) : true;
+  return headOk || hit >= 2;
 }
 
 function gradeTyped(typed, key) {
@@ -2774,4 +2779,4 @@ document.addEventListener("touchend", function(e) {
 init(false);
 </script>
 </body>
-  </html>
+    </html>
