@@ -2398,7 +2398,16 @@ function buildPayload() {
     section: S.sec,
     mode: S.retryMode ? "retry" : (S.timed ? "exam" : "free"),
     lv1: lv[0], lv2: lv[1], lv3: lv[2],
-    missed: missed.join(" | ")
+    missed: missed.join(" | "),
+    answers: (function () {
+      var out = [];
+      for (var i = 0; i < total; i++) {
+        if (S.r[i]) continue;
+        var q = S.qs[i], no = (q.idx !== undefined ? q.idx : i) + 1;
+        out.push("Q" + no + " | wrote: " + (S.p[i] === undefined ? "-" : String(S.p[i]).slice(0, 120)) + " | key: " + String(q.a || "").slice(0, 120));
+      }
+      return out.join(" || ").slice(0, 4500);
+    })()
   };
 }
 
