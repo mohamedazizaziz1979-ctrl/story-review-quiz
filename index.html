@@ -2101,6 +2101,43 @@ function keyNames(key) {
   return names;
 }
 
+function keyNamesAll(key) {
+  var names = [], words = String(key || "").split(" ");
+  for (var i = 0; i < words.length; i++) {
+    var raw = words[i].replace(/[^A-Za-z']/g, "");
+    if (!raw) continue;
+    if (raw === "I") continue;
+    if (raw.charAt(0) !== raw.charAt(0).toUpperCase()) continue;
+    var lw = raw.toLowerCase();
+    if (ANS_STOP[lw]) continue;
+    if (names.indexOf(lw) === -1) names.push(lw);
+  }
+  return names;
+}
+
+function nearWords(tokens, idx, span) {
+  var out = [], i, w;
+  for (i = Math.max(0, idx - span); i <= Math.min(tokens.length - 1, idx + span); i++) {
+    if (i === idx) continue;
+    w = tokens[i].replace(/[^a-z']/g, "");
+    if (!w || ANS_STOP[w]) continue;
+    out.push(w);
+  }
+  return out;
+}
+
+function pairingOk(tw, kwAll, name) {
+  var ki = -1, ti = -1, i, w;
+  for (i = 0; i < kwAll.length; i++) { w = kwAll[i].replace(/[^a-z']/g, ""); if (w && ansWordOk(w, name)) { ki = i; break; } }
+  for (i = 0; i < tw.length; i++) { w = tw[i].replace(/[^a-z']/g, ""); if (w && ansWordOk(w, name)) { ti = i; break; } }
+  if (ki < 0 || ti < 0) return true;
+  var kn = nearWords(kwAll, ki, 4), tn = nearWords(tw, ti, 4);
+  if (kn.length < 2 || !tn.length) return true;
+  var hit = 0;
+  kn.forEach(function(word) { if (tn.some(function(x) { return ansWordOk(x, word); })) hit++; });
+  return (hit / kn.length) >= 0.5;
+}
+
 function gradeTyped(typed, key) {
   var t = ansNorm(typed), k = ansNorm(key);
   if (!t) return false;
@@ -2113,9 +2150,13 @@ function gradeTyped(typed, key) {
     if (tw.some(function(w) { return ansWordOk(w, word); })) hit++;
   });
   var ratio = kw.length ? hit / kw.length : 0;
-  if (ratio < 0.7) {
-    if (!(tw.length >= 2 && t.length >= 8 && k.indexOf(t) > -1)) return false;
+  var passed = ratio >= 0.7;
+  if (!passed && tw.length >= 2 && t.length >= 8 && k.indexOf(t) > -1) passed = true;
+  if (!passed) {
+    var tc = tw.map(function(x) { return x.replace(/[^a-z']/g, ""); }).filter(function(w) { return w && !ANS_STOP[w]; });
+    if (tc.length && kw.length <= 5 && tc.every(function(w) { return kw.some(function(k2) { return ansWordOk(w, k2); }); })) passed = true;
   }
+  if (!passed) return false;
   var names = keyNames(key), i, w, nameHits = 0;
   for (i = 0; i < names.length; i++) {
     var nm = names[i], found = false;
@@ -2124,6 +2165,10 @@ function gradeTyped(typed, key) {
   }
   var nameNeed = names.length <= 2 ? names.length : Math.max(2, Math.ceil(names.length * 0.6));
   if (nameHits < nameNeed) return false;
+  var allNames = keyNamesAll(key);
+  for (i = 0; i < allNames.length; i++) {
+    if (!pairingOk(tw, kwAll, allNames[i])) return false;
+  }
   for (i = 0; i < tw.length; i++) {
     var tok = tw[i].replace(/[^a-z']/g, "");
     if (ANS_NEG[tok] && kw.indexOf(tok) === -1) return false;
@@ -2729,4 +2774,4 @@ document.addEventListener("touchend", function(e) {
 init(false);
 </script>
 </body>
-    </html>
+  </html>
