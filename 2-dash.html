@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة المعلم | مراجعة القصة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#EEF2FC; --card:#fff; --ink:#121833; --mut:#566085; --line:rgba(20,30,65,.13); --ac:#6352F5; --ok:#059669; --no:#E11D48; --gold:#D97706; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0B1120; --card:#141D34; --ink:#F4F7FF; --mut:#9AA6CC; --line:rgba(148,163,210,.2); --ac:#8E80FF; --ok:#2EE6A8; --no:#FF5C72; --gold:#FFC94D; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:"Cairo",system-ui,sans-serif; padding:16px; }
+.wrap { max-width:1100px; margin:0 auto; }
+h1 { font-size:22px; margin:0; font-weight:900; }
+.top { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin-bottom:14px; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-bottom:14px; }
+.kpi { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; text-align:center; }
+.kpi b { display:block; font-size:26px; font-weight:900; color:var(--ac); }
+.kpi span { font-size:12.5px; color:var(--mut); font-weight:700; }
+input, select, button { font:700 14px "Cairo",sans-serif; color:var(--ink); }
+input, select { padding:9px 12px; border-radius:12px; border:1px solid var(--line); background:var(--card); }
+button { padding:9px 16px; border-radius:12px; border:1px solid var(--line); background:var(--card); cursor:pointer; }
+button.pri { background:var(--ac); color:#fff; border-color:var(--ac); }
+.tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+.tools label { font-size:13px; color:var(--mut); display:flex; gap:6px; align-items:center; }
+.tbl-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:13.5px; min-width:720px; }
+th, td { padding:9px 10px; border-bottom:1px solid var(--line); text-align:start; white-space:nowrap; }
+th { color:var(--mut); font-size:12.5px; cursor:pointer; user-select:none; }
+tr.row { cursor:pointer; }
+tr.row:hover { background:rgba(124,108,255,.08); }
+tr.detail td { white-space:normal; background:rgba(124,108,255,.06); direction:ltr; text-align:left; line-height:1.8; }
+.bdg { display:inline-block; padding:1px 8px; border-radius:99px; font-size:11.5px; font-weight:800; white-space:nowrap; }
+.bdg.ex { background:rgba(34,197,94,.18); color:#22c55e; border:1px solid rgba(34,197,94,.45); }
+.bdg.pr { background:rgba(245,158,11,.16); color:#f59e0b; border:1px solid rgba(245,158,11,.45); }
+.bdg.en { background:rgba(99,102,241,.16); color:#6366f1; border:1px dashed rgba(99,102,241,.55); }
+tr.ent > td { font-style:italic; }
+tr.prac > td { opacity:.82; }
+.pill { display:inline-block; padding:2px 10px; border-radius:99px; font-weight:800; font-size:12.5px; }
+.g { background:rgba(46,230,168,.18); color:var(--ok); } .y { background:rgba(255,201,77,.2); color:var(--gold); } .r { background:rgba(255,92,114,.18); color:var(--no); }
+.bar { height:9px; background:var(--line); border-radius:99px; overflow:hidden; }
+.bar i { display:block; height:100%; background:linear-gradient(90deg,#7C6CFF,#00D4FF); border-radius:99px; }
+.lvrow { display:grid; grid-template-columns:70px 1fr 50px; gap:10px; align-items:center; margin:8px 0; font-weight:700; font-size:14px; }
+.miss { direction:ltr; text-align:left; display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px dashed var(--line); font-size:14px; }
+.miss em { font-style:normal; color:var(--no); font-weight:800; white-space:nowrap; }
+.msg { padding:12px 14px; border-radius:14px; font-weight:700; margin-bottom:12px; }
+.msg.err { background:rgba(255,92,114,.14); color:var(--no); }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; } @media (max-width:760px) { .grid2 { grid-template-columns:1fr; } }
+.muted { color:var(--mut); font-size:13px; }
+.selcol { width:34px; text-align:center; }
+.selcol input { width:18px; height:18px; accent-color:var(--no); cursor:pointer; }
+button.danger { background:rgba(255,92,114,.14); color:var(--no); border-color:rgba(255,92,114,.35); font-weight:800; }
+button.danger[disabled] { opacity:.45; cursor:not-allowed; }
+.msg.ok { background:rgba(46,230,168,.16); color:var(--ok); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>📊 لوحة متابعة المعلم <span class="muted" style="font-size:15px">مراجعة القصة · The School Garden Project</span></h1>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="muted" id="upd"></span>
+      <button id="btnCfg" type="button">⚙️ الإعدادات</button>
+      <button id="btnRef" type="button" class="pri">تحديث</button>
+    </div>
+  </div>
+
+  <div class="card" id="cfgBox" style="display:none">
+    <div class="tools">
+      <input id="cfgUrl" placeholder="رابط Web App (ينتهي بـ /exec)" style="flex:2;min-width:240px;direction:ltr">
+      <input id="cfgKey" type="password" placeholder="الرمز السري للمعلم" style="flex:1;min-width:160px">
+      <button id="cfgSave" type="button" class="pri">حفظ وتحميل</button>
+    </div>
+    <div class="muted">تُحفظ هذه البيانات في متصفحك أنت فقط.</div>
+  </div>
+
+  <div id="msg"></div>
+  <div class="card" id="quizLink">
+    <div class="tools" style="margin-bottom:0">
+      <strong style="font-size:14px">🔗 رابط الاختبار للطلاب:</strong>
+      <input id="qUrl" readonly value="https://mohamedazizaziz1979-ctrl.github.io/story-review-quiz/" style="flex:1;min-width:260px;direction:ltr">
+      <button id="qCopy" type="button" class="pri">نسخ الرابط</button>
+      <a id="qOpen" href="https://mohamedazizaziz1979-ctrl.github.io/story-review-quiz/" target="_blank" rel="noopener" style="padding:9px 16px;border-radius:12px;border:1px solid var(--line);text-decoration:none;font-weight:700;font-size:14px">فتح</a>
+    </div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid2">
+    <div class="card"><h3 style="margin-top:0">متوسط الأداء حسب القسم</h3><div id="lvls"></div></div>
+    <div class="card"><h3 style="margin-top:0">أكثر الأسئلة خطأً</h3><div id="missed"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="tools">
+      <input id="q" placeholder="🔍 بحث بالاسم" style="flex:1;min-width:160px">
+      <select id="fSec"><option value="all">كل الأقسام</option><option value="story">مراجعة القصة</option></select>
+      <select id="fMode"><option value="all">كل الأنظمة</option><option value="exam">محاكاة امتحان</option><option value="free">تدريب حر</option><option value="retry">تدريب الأخطاء</option><option value="start">داخل ولم يسلّم</option></select>
+      <label><input type="checkbox" id="fBest"> أفضل محاولة لكل طالب</label>
+      <button id="btnCsv" type="button">⬇️ تصدير CSV</button>
+      <button id="btnDel" type="button" class="danger" disabled>🗑️ حذف المحدد</button>
+    </div>
+    <div id="confirmBox" style="display:none;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:rgba(255,92,114,.12);border:1px solid rgba(255,92,114,.35)">
+      <div style="font-weight:800;margin-bottom:10px">هيتم حذف <span id="delCount">0</span> محاولة نهائيًا. الخطوة دي مالهاش رجوع.</div>
+      <div class="tools" style="margin-bottom:0">
+        <button id="delYes" type="button" class="danger">احذف نهائيًا</button>
+        <button id="delNo" type="button">إلغاء</button>
+      </div>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr>
+        <th class="selcol"><input type="checkbox" id="selAll" title="تحديد الكل"></th><th data-s="name">الطالب</th><th data-s="ts">التاريخ</th><th data-s="percent">الدرجة</th>
+        <th data-s="seconds">الزمن</th><th data-s="section">القسم</th><th data-s="mode">النظام</th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+    <div class="muted" style="margin-top:8px">اضغط على أي صف لعرض الأسئلة التي أخطأ فيها الطالب.</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  function fail(t) { try { var m = document.getElementById("msg"); if (!m || m.textContent.trim()) return; m.innerHTML = '<div class="msg err">' + t + '</div>'; } catch (e) {} }
+  window.addEventListener("error", function () { fail("حصل خطأ في تحميل الصفحة، فمفيش بيانات تتعرض. جرّب تحديث الصفحة."); });
+  window.addEventListener("load", function () { setTimeout(function () { if (window.__rsLoaded) return; fail("الصفحة ماوصلتش لبيانات النتائج. اضغط تحديث، أو افتح الرابط في متصفح تاني."); }, 12000); });
+})();
+</script>
+<script>
+"use strict";
+var KEY = "sr.teacher.cfg";
+var BOOT_KEY = "";
+var cfg = { url: "", key: "" }, rows = [], sortBy = "ts", sortDir = -1, timer = null;
+var EXEC_URL = "https://script.google.com/macros/s/AKfycbxw27SIiWq9_y-GbvX5RCSJ1YPKYp423YPEKhpqr3rU10WraqKkezx48PV9IKhwuAotwQ/exec";
+try { cfg = JSON.parse(localStorage.getItem(KEY)) || cfg; } catch (e) {}
+cfg.url = cfg.url || EXEC_URL;
+try { var qk = new URLSearchParams(location.search).get("key"); if (qk) cfg.key = qk; } catch (e) {}
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function fmt(sec) { sec = sec | 0; var m = Math.floor(sec / 60), s = sec % 60; return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s; }
+function cls(p) { return p >= 75 ? "g" : p >= 50 ? "y" : "r"; }
+function nkey(n) { return String(n).replace(/\s+/g, " ").trim().toLowerCase(); }
+function isStart(r) { return String(r.mode || "").indexOf("start") === 0; }
+function intentOf(r) { var p = String(r.mode || "").split(":"); return p[1] || "free"; }
+
+function showMsg(t) { $("msg").innerHTML = t ? '<div class="msg err">' + esc(t) + '</div>' : ""; }
+
+function hostedRunner() {
+  return (typeof google !== "undefined" && google.script && google.script.run) ? google.script.run : null;
+}
+
+function jsonp(url, ms) {
+  return new Promise(function(resolve, reject) {
+    var cb = "rsCb" + Math.floor(Math.random() * 1e9);
+    var s = document.createElement("script");
+    var to = setTimeout(function() { done(); reject(new Error("timeout")); }, ms || 10000);
+    function done() { clearTimeout(to); try { delete window[cb]; } catch (e) { window[cb] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); }
+    window[cb] = function(j) { done(); resolve(j); };
+    s.onerror = function() { done(); reject(new Error("network")); };
+    s.src = url + "&callback=" + cb;
+    document.body.appendChild(s);
+  });
+}
+
+function applyRows(list) {
+  rows = (list || []).map(function(x) {
+    x.ts = new Date(x.ts).getTime() || 0;
+    ["score","total","percent","wrong","skipped","seconds","best"].forEach(function(k) { x[k] = Number(x[k]) || 0; });
+    return x;
+  });
+  $("upd").textContent = "آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+  if (!rows.length) showMsg("الاتصال بالشيت شغّال، لكن مفيش أي نتيجة مسجّلة لحد الآن."); else showMsg("");
+  render();
+}
+
+async function load() {
+  try { await loadInner(); }
+  catch (e) { $("upd").textContent = ""; showMsg("حصل خطأ غير متوقع أثناء تحميل النتائج. جرّب تحديث الصفحة."); }
+  finally { window.__rsLoaded = 1; }
+}
+
+async function loadInner() {
+  var r = hostedRunner();
+  if (r) {
+    var k = BOOT_KEY || (BOOT_KEY || cfg.key);
+    if (!k) { $("cfgBox").style.display = "block"; return; }
+    showMsg("");
+    $("upd").textContent = "جارٍ التحميل...";
+    r.withSuccessHandler(function(j) {
+      if (!j || !j.ok) {
+        $("upd").textContent = "";
+        showMsg(j && j.error === "unauthorized" ? "الرمز السري غير صحيح" : "تعذر جلب البيانات");
+        return;
+      }
+      applyRows(j.rows);
+    }).withFailureHandler(function(err) {
+      $("upd").textContent = "";
+      showMsg("تعذر جلب النتائج من الشيت: " + (err && err.message ? err.message : "خطأ غير معروف"));
+    }).getResults(k);
+    return;
+  }
+  if (!(BOOT_KEY || cfg.key)) {
+    $("cfgBox").style.display = "block";
+    showMsg("الرابط ناقص الرمز السري (key). افتح الرابط الكامل اللي فيه key=... وإلا مش هيظهر أي بيانات.");
+    return;
+  }
+  $("cfgBox").style.display = "none";
+  showMsg("");
+  $("upd").textContent = "جارٍ تحميل النتائج...";
+  var u = cfg.url + (cfg.url.indexOf("?") > -1 ? "&" : "?") + "api=results&key=" + encodeURIComponent((BOOT_KEY || cfg.key)) + "&t=" + Date.now();
+  var j = null;
+  try {
+    j = await jsonp(u, 10000);
+  } catch (e) {
+    $("upd").textContent = "";
+    showMsg("تعذّر الوصول لخدمة النتائج. الشبكة أو المتصفح رافض الاتصال بخدمة جوجل. اضغط تحديث، أو افتح الرابط في متصفح تاني.");
+    return;
+  }
+  if (!j || !j.ok) {
+    $("upd").textContent = "";
+    showMsg(j && j.error === "unauthorized" ? "الرمز السري غير صحيح، فمفيش بيانات تتعرض." : "خدمة النتائج رجّعت رد غير متوقع، فمفيش بيانات تتعرض.");
+    return;
+  }
+  applyRows(j.rows);
+}
+function filtered() {
+  var q = nkey($("q").value), m = $("fMode").value, out = rows.filter(function(r) {
+    var sc = $("fSec") ? $("fSec").value : "all";
+    return (!q || nkey(r.name).indexOf(q) > -1) && (m === "all" || (isStart(r) ? "start" : r.mode) === m) && (sc === "all" || r.section === sc);
+  });
+  if ($("fBest").checked) {
+    out = out.filter(function(r) { return !isStart(r); });
+    var best = {};
+    out.forEach(function(r) { var k = nkey(r.name); if (!best[k] || r.percent > best[k].percent || (r.percent === best[k].percent && r.ts > best[k].ts)) best[k] = r; });
+    out = Object.keys(best).map(function(k) { return best[k]; });
+  }
+  out.sort(function(a, b) {
+    var x = a[sortBy], y = b[sortBy];
+    if (typeof x === "string") return sortDir * String(x).localeCompare(String(y), "ar");
+    return sortDir * (x - y);
+  });
+  return out;
+}
+
+function render() {
+  var results = rows.filter(function(r) { return !isStart(r); });
+  var entries = rows.filter(function(r) { return isStart(r); });
+  var all = results.filter(function(r) { return r.mode === "exam"; });   // الإحصائيات للامتحان الرسمي فقط
+  var prac = results.length - all.length;
+  var students = {}; results.forEach(function(r) { students[nkey(r.name)] = 1; });
+  var avg = all.length ? Math.round(all.reduce(function(s, r) { return s + r.percent; }, 0) / all.length) : 0;
+  var top = all.reduce(function(m, r) { return Math.max(m, r.percent); }, 0);
+  var avgT = all.length ? all.reduce(function(s, r) { return s + r.seconds; }, 0) / all.length : 0;
+  var pass = all.filter(function(r) { return r.percent >= 50; }).length;
+
+  $("kpis").innerHTML = [
+    [Object.keys(students).length, "عدد الطلاب (كل من دخل)"], [all.length, "محاولات الامتحان"], [prac, "محاولات التدريب"], [entries.length, "دخلوا ولم يكملوا"], [avg + "%", "متوسط الامتحان"],
+    [top + "%", "أعلى درجة (امتحان)"], [all.length ? Math.round(pass / all.length * 100) + "%" : "—", "نسبة النجاح (50%+)"], [fmt(avgT), "متوسط زمن الامتحان"]
+  ].map(function(k) { return '<div class="kpi"><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join("");
+
+  var secNames = { story: "مراجعة القصة" };
+  $("lvls").innerHTML = all.length ? ["story"].map(function(sk) {
+    var sub = all.filter(function(r) { return r.section === sk; });
+    var p = sub.length ? Math.round(sub.reduce(function(s, r) { return s + r.percent; }, 0) / sub.length) : 0;
+    return '<div class="lvrow"><span>' + secNames[sk] + ' (' + sub.length + ')</span><div class="bar"><i style="width:' + p + '%"></i></div><span>' + (sub.length ? p + '%' : "—") + '</span></div>';
+  }).join("") : '<div class="muted">لا توجد محاولات امتحان بعد.</div>';
+
+  var cnt = {};
+  all.forEach(function(r) { String(r.missed || "").split(" | ").forEach(function(s) { s = s.trim(); if (s) cnt[s] = (cnt[s] || 0) + 1; }); });
+  var topMiss = Object.keys(cnt).sort(function(a, b) { return cnt[b] - cnt[a]; }).slice(0, 8);
+  $("missed").innerHTML = topMiss.length ? topMiss.map(function(s) {
+    return '<div class="miss"><span>' + esc(s) + '</span><em>' + cnt[s] + ' مرة</em></div>';
+  }).join("") : '<div class="muted">لا توجد أخطاء مسجلة.</div>';
+
+  var modeName = { exam: "امتحان", free: "حر", retry: "أخطاء" };
+  $("tb").innerHTML = filtered().map(function(r, i) {
+    var ent = isStart(r);
+    var ans = ent ? (r.score + r.wrong) : 0;
+    return '<tr class="row' + (ent ? " ent" : (r.mode === "exam" ? "" : " prac")) + '" data-i="' + i + '"><td class="selcol"><input type="checkbox" class="pick" data-id="' + esc(r.id) + '"></td><td><strong>' + esc(r.name) + '</strong> ' + (ent ? '<span class="bdg en">داخل الآن · لم يسلّم</span>' : (r.mode === "exam" ? '<span class="bdg ex">امتحان رسمي</span>' : '<span class="bdg pr">' + (r.mode === "retry" ? "تدريب أخطاء" : "تدريب حر") + ' · غير رسمي</span>')) + '</td>'
+      + '<td>' + new Date(r.ts).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" }) + '</td>'
+      + '<td>' + (ent ? '<span class="muted">أجاب ' + ans + '/' + (r.total || 0) + ' · ✓ ' + r.score + ' · ✗ ' + r.wrong + '</span>' : '<span class="pill ' + cls(r.percent) + '">' + r.score + '/' + r.total + ' · ' + r.percent + '%</span>') + '</td>'
+      + '<td>' + fmt(r.seconds) + '</td><td>' + (r.section === "story" ? "مراجعة القصة" : esc(r.section)) + '</td>'
+      + '<td>' + (ent ? (intentOf(r) === "exam" ? "محاكاة امتحان · داخل" : intentOf(r) === "retry" ? "تدريب أخطاء · داخل" : "تدريب حر · داخل") : (modeName[r.mode] || esc(r.mode))) + '</td></tr>'
+      + '<tr class="detail" style="display:none"><td colspan="7">' + (ent ? (r.missed ? 'أخطأ في: ' + String(r.missed).split(" | ").map(function(s) { return esc(s); }).join("<br>• ") : 'لسه ماجاوبش أي سؤال.') : (r.missed ? String(r.missed).split(" | ").map(function(s) { return "• " + esc(s); }).join("<br>") : "✅ لا توجد أخطاء")) + '</td></tr>';
+  }).join("") || '<tr><td colspan="7" class="muted">لا توجد نتائج.</td></tr>';
+  syncPickUI();
+}
+
+function csv() {
+  var head = ["الاسم","التاريخ","الدرجة","من","النسبة","الأخطاء","غير المجابة","الزمن (ث)","القسم","النطام"];
+  var lines = [head.join(",")].concat(filtered().filter(function(r) { return !isStart(r); }).map(function(r) {
+    return [r.name, new Date(r.ts).toLocaleString("ar-EG"), r.score, r.total, r.percent, r.wrong, r.skipped, r.seconds, r.section, r.mode]
+      .map(function(v) { v = String(v).replace(/"/g, '""'); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v + '"'; }).join(",");
+  }));
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8" }));
+  a.download = "story-review-results.csv";
+  a.click();
+}
+
+$("btnRef").onclick = load;
+(function () {
+  var b = $("qCopy");
+  if (!b) return;
+  b.onclick = function () {
+    var i = $("qUrl");
+    i.select();
+    try { i.setSelectionRange(0, 9999); } catch (e) {}
+    var done = function () { b.textContent = "✓ تم النسخ"; setTimeout(function () { b.textContent = "نسخ الرابط"; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(i.value).then(done, function () { try { document.execCommand("copy"); done(); } catch (e) {} });
+    } else { try { document.execCommand("copy"); done(); } catch (e) {} }
+  };
+})();
+$("btnCfg").onclick = function() { var b = $("cfgBox"); b.style.display = b.style.display === "none" ? "block" : "none"; $("cfgUrl").value = cfg.url; $("cfgKey").value = (BOOT_KEY || cfg.key); };
+$("cfgSave").onclick = function() {
+  cfg = { url: $("cfgUrl").value.trim(), key: $("cfgKey").value };
+  try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+  $("cfgBox").style.display = "none"; load();
+};
+$("q").oninput = $("fMode").onchange = $("fBest").onchange = render;
+if ($("fSec")) $("fSec").onchange = render;
+$("btnCsv").onclick = csv;
+document.querySelector("thead").onclick = function(e) {
+  var s = e.target.dataset.s; if (!s) return;
+  sortDir = (sortBy === s) ? -sortDir : -1; sortBy = s; render();
+};
+$("tb").onclick = function(e) {
+  if (e.target && e.target.tagName === "INPUT") return;
+  var tr = e.target.closest("tr.row"); if (!tr) return;
+  var d = tr.nextElementSibling; d.style.display = d.style.display === "none" ? "table-row" : "none";
+};
+/* ===== تحديد صفوف وحذفها ===== */
+var picked = {};
+function pickedIds() { var o = []; for (var k in picked) if (picked[k]) o.push(k); return o; }
+function showOk(t) { $("msg").innerHTML = t ? '<div class="msg ok">' + esc(t) + '</div>' : ""; }
+function syncPickUI() {
+  var present = {}; rows.forEach(function (r) { present[String(r.id)] = 1; });
+  for (var k in picked) if (!present[k]) delete picked[k];
+  var n = pickedIds().length;
+  var b = $("btnDel");
+  if (b) { b.textContent = n ? "🗑️ حذف المحدد (" + n + ")" : "🗑️ حذف المحدد"; b.disabled = !n; }
+  var boxes = document.querySelectorAll(".pick"), all = boxes.length > 0;
+  for (var i = 0; i < boxes.length; i++) if (!boxes[i].checked) all = false;
+  var sa = $("selAll"); if (sa) { sa.checked = all; sa.disabled = !boxes.length; }
+  if (!n) { var c = $("confirmBox"); if (c) c.style.display = "none"; }
+}
+async function postJson(body) {
+  var res = await fetch(EXEC_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+  var txt = await res.text();
+  try { return JSON.parse(txt); } catch (e) { return { ok: false, error: "bad_response" }; }
+}
+document.addEventListener("change", function (e) {
+  var t = e.target; if (!t) return;
+  if (t.classList && t.classList.contains("pick")) { picked[t.getAttribute("data-id")] = t.checked; syncPickUI(); return; }
+  if (t.id === "selAll") {
+    var boxes = document.querySelectorAll(".pick");
+    for (var i = 0; i < boxes.length; i++) { boxes[i].checked = t.checked; picked[boxes[i].getAttribute("data-id")] = t.checked; }
+    syncPickUI();
+  }
+});
+(function () {
+  var bd = $("btnDel");
+  if (bd) bd.onclick = function () { var ids = pickedIds(); if (!ids.length) return; $("delCount").textContent = ids.length; $("confirmBox").style.display = "block"; };
+  var bn = $("delNo"); if (bn) bn.onclick = function () { $("confirmBox").style.display = "none"; };
+  var by = $("delYes");
+  if (by) by.onclick = async function () {
+    var ids = pickedIds(); if (!ids.length) { $("confirmBox").style.display = "none"; return; }
+    by.disabled = true; by.textContent = "جارٍ الحذف...";
+    var j = null;
+    var rr = hostedRunner();
+    if (rr) {
+      j = await new Promise(function (res) {
+        rr.withSuccessHandler(res).withFailureHandler(function () { res(null); })
+          .deleteRows({ api: "deleteRows", key: (BOOT_KEY || cfg.key), confirm: "DELETE_ROWS", ids: ids });
+      });
+    } else {
+      try { j = await postJson({ api: "deleteRows", key: (BOOT_KEY || cfg.key), confirm: "DELETE_ROWS", ids: ids }); } catch (e) { j = null; }
+      if (!j || !j.ok) {
+        // القراءة عبر jsonp شغالة، لكن رد الحذف (POST) بيتحجب بسبب CORS.
+        // بنتأكد من الشيت نفسه: لو الصفوف اختفت يبقى الحذف نجح.
+        await new Promise(function (r) { setTimeout(r, 1800); });
+        try {
+          var chkUrl = cfg.url + (cfg.url.indexOf("?") > -1 ? "&" : "?") + "api=results&key=" + encodeURIComponent((BOOT_KEY || cfg.key)) + "&t=" + Date.now();
+          var chk = await jsonp(chkUrl, 10000);
+          if (chk && chk.ok) {
+            var left = {}; (chk.rows || []).forEach(function (x) { left[String(x.id)] = 1; });
+            var still = ids.filter(function (x) { return left[String(x)]; });
+            if (!still.length) j = { ok: true, deleted: ids.length };
+          }
+        } catch (e2) {}
+      }
+    }
+    by.disabled = false; by.textContent = "احذف نهائيًا";
+    if (j && j.ok) {
+      var del = {}; ids.forEach(function (x) { del[String(x)] = 1; });
+      rows = rows.filter(function (r) { return !del[String(r.id)]; });
+      picked = {};
+      $("confirmBox").style.display = "none";
+      $("upd").textContent = "آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+      showOk("تم حذف " + (j.deleted != null ? j.deleted : ids.length) + " محاولة.");
+      render();
+    } else {
+      showMsg(j && j.error === "unauthorized" ? "الرمز السري غير صحيح، فمافيش حذف." : "تعذّر تنفيذ الحذف. الشبكة أو المتصفح رافض الاتصال. جرّب تاني.");
+    }
+  };
+})();
+
+if (hostedRunner()) { $("cfgUrl").style.display = "none"; }
+load();
+timer = setInterval(load, 60000);   // تحديث تلقائي كل دقيقة
+</script>
+</body>
+</html>
