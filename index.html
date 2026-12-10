@@ -2600,7 +2600,7 @@ document.getElementById("rulesModal").onclick = function(e) { if (e.target.id ==
 
 /* ================= معالجة النقرات والأحداث ================= */
 document.addEventListener("click", function(e) {
-  var t = e.target.closest("[data-k],[data-h],[data-n],[data-prev],[data-skip],[data-flag],[data-menu],[data-close-menu],[data-g],[data-go],[data-fin],[data-restart],[data-mode],[data-sec],[data-begin],[data-wa],[data-rf],[data-say],[data-open-rules],[data-close-rules],[data-resume],[data-cert],[data-retry-wrong],[data-resend],[data-voicetest]");
+  var t = e.target.closest("[data-submit],[data-k],[data-h],[data-n],[data-prev],[data-skip],[data-flag],[data-menu],[data-close-menu],[data-g],[data-go],[data-fin],[data-restart],[data-mode],[data-sec],[data-begin],[data-wa],[data-rf],[data-say],[data-open-rules],[data-close-rules],[data-resume],[data-cert],[data-retry-wrong],[data-resend],[data-voicetest]");
   if (!t) return;
 
   if (t.dataset.say) { speakEn(t.dataset.say); }
@@ -2729,4 +2729,4 @@ document.addEventListener("touchend", function(e) {
 init(false);
 </script>
 </body>
-  </html>
+    </html>
