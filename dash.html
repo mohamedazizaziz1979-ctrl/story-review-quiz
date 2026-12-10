@@ -131,7 +131,7 @@ button.danger[disabled] { opacity:.45; cursor:not-allowed; }
 var KEY = "sr.teacher.cfg";
 var BOOT_KEY = "";
 var cfg = { url: "", key: "" }, rows = [], sortBy = "ts", sortDir = -1, timer = null;
-var EXEC_URL = "https://script.google.com/macros/s/AKfycbxw27SIiWq9_y-GbvX5RCSJ1YPKYp423YPEKhpqr3rU10WraqKkezx48PV9IKhwuAotwQ/exec";
+var EXEC_URL = "https://script.google.com/macros/s/AKfycbyK7jQ2fC0OAnCHR_smzx_AN62p5GqGJ913YW6JRvbQDCHMql6L5SLwWrzUPNi-GtatSQ/exec";
 try { cfg = JSON.parse(localStorage.getItem(KEY)) || cfg; } catch (e) {}
 cfg.url = cfg.url || EXEC_URL;
 try { var qk = new URLSearchParams(location.search).get("key"); if (qk) cfg.key = qk; } catch (e) {}
@@ -282,15 +282,15 @@ function render() {
       + '<td>' + (ent ? '<span class="muted">أجاب ' + ans + '/' + (r.total || 0) + ' · ✓ ' + r.score + ' · ✗ ' + r.wrong + '</span>' : '<span class="pill ' + cls(r.percent) + '">' + r.score + '/' + r.total + ' · ' + r.percent + '%</span>') + '</td>'
       + '<td>' + fmt(r.seconds) + '</td><td>' + (r.section === "story" ? "مراجعة القصة" : esc(r.section)) + '</td>'
       + '<td>' + (ent ? (intentOf(r) === "exam" ? "محاكاة امتحان · داخل" : intentOf(r) === "retry" ? "تدريب أخطاء · داخل" : "تدريب حر · داخل") : (modeName[r.mode] || esc(r.mode))) + '</td></tr>'
-      + '<tr class="detail" style="display:none"><td colspan="7">' + (ent ? (r.missed ? 'أخطأ في: ' + String(r.missed).split(" | ").map(function(s) { return esc(s); }).join("<br>• ") : 'لسه ماجاوبش أي سؤال.') : (r.missed ? String(r.missed).split(" | ").map(function(s) { return "• " + esc(s); }).join("<br>") : "✅ لا توجد أخطاء")) + '</td></tr>';
+      + '<tr class="detail" style="display:none"><td colspan="7">' + (ent ? (r.missed ? 'أخطأ في: ' + String(r.missed).split(" | ").map(function(s) { return esc(s); }).join("<br>• ") : 'لسه ماجاوبش أي سؤال.') : (r.missed ? String(r.missed).split(" | ").map(function(s) { return "• " + esc(s); }).join("<br>") : "✅ لا توجد أخطاء")) + (r.answers ? '<div style="margin-top:10px"><b>اللي كتبه الطالب:</b><br>' + String(r.answers).split(" || ").map(function(s) { return "• " + esc(s); }).join("<br>") + '</div>' : '') + '</td></tr>';
   }).join("") || '<tr><td colspan="7" class="muted">لا توجد نتائج.</td></tr>';
   syncPickUI();
 }
 
 function csv() {
-  var head = ["الاسم","التاريخ","الدرجة","من","النسبة","الأخطاء","غير المجابة","الزمن (ث)","القسم","النطام"];
+  var head = ["الاسم","التاريخ","الدرجة","من","النسبة","الأخطاء","غير المجابة","الزمن (ث)","القسم","النطام","إجابات مكتوبة"];
   var lines = [head.join(",")].concat(filtered().filter(function(r) { return !isStart(r); }).map(function(r) {
-    return [r.name, new Date(r.ts).toLocaleString("ar-EG"), r.score, r.total, r.percent, r.wrong, r.skipped, r.seconds, r.section, r.mode]
+    return [r.name, new Date(r.ts).toLocaleString("ar-EG"), r.score, r.total, r.percent, r.wrong, r.skipped, r.seconds, r.section, r.mode, r.answers || ""]
       .map(function(v) { v = String(v).replace(/"/g, '""'); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v + '"'; }).join(",");
   }));
   var a = document.createElement("a");
